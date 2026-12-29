@@ -301,3 +301,242 @@ pre { background: #0B172A; color: #E2E8F0; padding: 14px; border-radius: 12px; o
     print-color-adjust: exact;
   }
 }
+/* Mobile Responsive Fix */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  .topbar-inner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .brand p {
+    font-size: 11px;
+  }
+
+  .nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .container {
+    padding: 14px 12px 56px;
+  }
+
+  .hero {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .hero h2 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .stat-box .num {
+    font-size: 17px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .mode-switch {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .mode-switch button {
+    width: 100%;
+    text-align: left;
+  }
+
+  .module-item {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .module-actions {
+    width: 100%;
+  }
+
+  .module-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .score-table-wrap,
+  #tab-perbandingan .card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 560px;
+    font-size: 12px;
+  }
+
+  .result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metric .v {
+    font-size: 16px;
+  }
+
+  .cert-actions-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cert-frame.cert-bogor {
+    grid-template-columns: 1.25fr 0.85fr;
+    aspect-ratio: 1.414 / 1;
+    min-height: 0;
+    border-radius: 10px;
+  }
+
+  .cert-left {
+    padding: 14px 10px 12px 14px;
+  }
+
+  .cert-lead {
+    font-size: 9px;
+    margin-bottom: 4px;
+  }
+
+  .cert-name {
+    font-size: 15px;
+  }
+
+  .cert-region {
+    font-size: 8px;
+    margin-bottom: 6px;
+  }
+
+  .cert-body {
+    font-size: 8.5px;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .cert-sign-wrap {
+    width: 110px;
+  }
+
+  .cert-sig {
+    height: 24px;
+    max-width: 85px;
+    margin: 0 0 2px 4px;
+  }
+
+  .cert-sign-name {
+    font-size: 9px;
+  }
+
+  .cert-sign-role {
+    font-size: 7px;
+  }
+
+  .cert-right {
+    padding: 10px 8px 18px;
+  }
+
+  .cert-logo-box {
+    width: 40px;
+    height: 44px;
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+
+  .cert-cabang {
+    font-size: 6.5px;
+  }
+
+  .cert-cabang-line {
+    margin: 6px 0 10px;
+  }
+
+  .cert-title {
+    font-size: 15px;
+  }
+
+  .cert-subtitle {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+}
+/* Mobile Responsive Fix */
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  .topbar-inner { padding: 10px 12px; gap: 10px; }
+  .brand h1 { font-size: 15px; }
+  .brand p { font-size: 11px; }
+  .nav { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav button { flex: 0 0 auto; white-space: nowrap; padding: 7px 12px; font-size: 12px; }
+  .container { padding: 14px 12px 56px; }
+  .hero { padding: 16px; gap: 14px; }
+  .hero h2 { font-size: 19px; line-height: 1.25; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+  .stat-box .num { font-size: 17px; }
+  .card { padding: 14px; border-radius: 12px; }
+  .mode-switch { display: flex; flex-direction: column; width: 100%; }
+  .mode-switch button { width: 100%; text-align: left; }
+  .module-item { flex-direction: column; align-items: stretch; padding: 12px; }
+  .module-actions { width: 100%; }
+  .module-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .score-table-wrap, #tab-perbandingan .card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 560px; font-size: 12px; }
+  .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .metric .v { font-size: 16px; }
+  .cert-actions-bar .btn { width: 100%; justify-content: center; }
+  .cert-frame.cert-bogor { grid-template-columns: 1.25fr 0.85fr; aspect-ratio: 1.414 / 1; min-height: 0; border-radius: 10px; }
+  .cert-left { padding: 14px 10px 12px 14px; }
+  .cert-lead { font-size: 9px; margin-bottom: 4px; }
+  .cert-name { font-size: 15px; }
+  .cert-region { font-size: 8px; margin-bottom: 6px; }
+  .cert-body { font-size: 8.5px; margin-bottom: 8px; line-height: 1.3; }
+  .cert-sign-wrap { width: 110px; }
+  .cert-sig { height: 24px; max-width: 85px; margin: 0 0 2px 4px; }
+  .cert-sign-name { font-size: 9px; }
+  .cert-sign-role { font-size: 7px; }
+  .cert-right { padding: 10px 8px 18px; }
+  .cert-logo-box { width: 40px; height: 44px; padding: 4px; margin-bottom: 6px; }
+  .cert-cabang { font-size: 6.5px; }
+  .cert-cabang-line { margin: 6px 0 10px; }
+  .cert-title { font-size: 15px; }
+  .cert-subtitle { font-size: 10px; margin-top: 2px; }
+}
