@@ -274,18 +274,68 @@ th { background: var(--navy); color: var(--white); font-weight: 700; }
 .quiz-opt { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 13px; cursor: pointer; }
 
 .cert-frame.cert-bogor {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.25fr 0.85fr;
-  min-height: 410px;
-  border: 1px solid #E2E8F0;
-  outline: none;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #FFFFFF;
-  text-align: left;
-  padding: 0;
-  box-shadow: 0 12px 30px rgba(15, 41, 74, 0.12);
+  width: 100%;
+  aspect-ratio: 1.414 / 1; /* Proporsi landscape A4 */
+  min-height: 0;
+  grid-template-columns: 1.35fr 0.85fr;
+}
+
+@media (max-width: 720px) {
+  .cert-frame.cert-bogor {
+    grid-template-columns: 1.25fr 0.85fr; /* Tetap 2 kolom landscape di HP */
+    aspect-ratio: 1.35 / 1;
+    min-height: 240px;
+  }
+  .cert-left {
+    padding: 24px 14px 16px 18px;
+  }
+  .cert-right {
+    padding: 14px 10px 24px;
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
+  }
+  .cert-name {
+    font-size: 20px;
+  }
+  .cert-title {
+    font-size: 20px;
+  }
+  .cert-subtitle {
+    font-size: 13px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body.printing-certificate > :not(#certPrintPortal) {
+    display: none !important;
+  }
+
+  #certPrintPortal {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #certPrintPortal .cert-frame.cert-bogor {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1.414 / 1;
+    grid-template-columns: 1.35fr 0.85fr !important;
+    box-shadow: none;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #certPrintPortal .cert-right {
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%) !important;
+  }
 }
 
 .cert-corner-tl {
