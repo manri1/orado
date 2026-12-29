@@ -487,8 +487,22 @@ th { background: var(--navy); color: var(--white); font-weight: 700; }
 }
 
 @media print {
-  .cert-frame.cert-bogor {
+  body.printing-certificate > :not(#certPrintPortal) {
+    display: none !important;
+  }
+
+  #certPrintPortal {
+    display: block !important;
+    position: static;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  #certPrintPortal .cert-frame.cert-bogor {
     box-shadow: none;
+    page-break-inside: avoid;
+    break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

@@ -1139,7 +1139,34 @@ function openCertificateModal() {
     backdrop.hidden = false;
   }
 }
+function printCertificateOnly() {
+  if (state.quizScore === null || state.quizScore < 80) return;
+  const source = document.getElementById("certFrameSource");
+  if (!source) return;
 
+  let portal = document.getElementById("certPrintPortal");
+  if (!portal) {
+    portal = document.createElement("div");
+    portal.id = "certPrintPortal";
+    document.body.appendChild(portal);
+  }
+
+  portal.innerHTML = "";
+  portal.appendChild(source.cloneNode(true));
+
+  document.body.classList.add("printing-certificate");
+  const cleanup = () => {
+    document.body.classList.remove("printing-certificate");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+
+  window.print();
+  setTimeout(cleanup, 1500);
+}
+
+document.getElementById("btnDownloadCertificate")?.addEventListener("click", printCertificateOnly);
+document.getElementById("btnModalDownloadCert")?.addEventListener("click", printCertificateOnly);
 function closeCertificateModal() {
   const backdrop = document.getElementById("certModalBackdrop");
   if (backdrop) backdrop.hidden = true;
