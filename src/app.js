@@ -138,7 +138,7 @@ const QUIZ = [
   { q: "2. Berapa batas waktu maksimal pemain untuk berpikir dan menurunkan batu per giliran?", opts: ["15 detik", "30 detik", "60 detik"], ans: 1 },
   { q: "3. Berapa target poin untuk memenangkan 1 Set?", opts: ["75 poin", "101 poin", "150 poin"], ans: 1 },
   { q: "4. Apa status mode Single (Biru A, Biru B, Merah A, Merah B) di LMS ini?", opts: ["Aturan resmi kejuaraan nasional", "Mode latihan / simulasi internal", "Pengganti mutlak aturan tim"], ans: 1 },
-  { q: "5. Berapa penalti poin standar untuk pelanggaran berat/salah turun batu?", opts: ["5 poin", "11 poin", "25 poin"], ans: 1 },
+  { q: "5. Berapa penalti poin standar untuk pelanggaran berat/salah turun batu?", opts: ["5 poin", "11 poin", "25 poin"], ans: 2 },
   { q: "6. Berapa jarak minimal antar meja kompetisi yang dianjurkan dalam standar arena?", opts: ["1 meter", "2 meter", "3,5 meter"], ans: 1 },
   { q: "7. Berapa jumlah batu yang dibagikan kepada masing-masing pemain saat awal ronde?", opts: ["5 batu", "7 batu", "9 batu"], ans: 1 },
   { q: "8. Apa sanksi salah Pass apabila pemain masih memiliki batu cocok dan sisa batunya ≥4 batu?", opts: ["+50 poin untuk lawan", "Pengurangan 11 poin sendiri", "Diskualifikasi turnamen"], ans: 0 },
@@ -1155,6 +1155,7 @@ function printCertificateOnly() {
   portal.appendChild(source.cloneNode(true));
 
   document.body.classList.add("printing-certificate");
+
   const cleanup = () => {
     document.body.classList.remove("printing-certificate");
     window.removeEventListener("afterprint", cleanup);
@@ -1165,8 +1166,16 @@ function printCertificateOnly() {
   setTimeout(cleanup, 1500);
 }
 
-document.getElementById("btnDownloadCertificate")?.addEventListener("click", printCertificateOnly);
-document.getElementById("btnModalDownloadCert")?.addEventListener("click", printCertificateOnly);
+const btnDownloadCert = document.getElementById("btnDownloadCertificate");
+const btnModalDownloadCert = document.getElementById("btnModalDownloadCert");
+if (btnDownloadCert) {
+  btnDownloadCert.replaceWith(btnDownloadCert.cloneNode(true));
+  document.getElementById("btnDownloadCertificate").addEventListener("click", printCertificateOnly);
+}
+if (btnModalDownloadCert) {
+  btnModalDownloadCert.replaceWith(btnModalDownloadCert.cloneNode(true));
+  document.getElementById("btnModalDownloadCert").addEventListener("click", printCertificateOnly);
+}
 function closeCertificateModal() {
   const backdrop = document.getElementById("certModalBackdrop");
   if (backdrop) backdrop.hidden = true;

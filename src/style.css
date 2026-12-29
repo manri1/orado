@@ -281,33 +281,85 @@ th { background: var(--navy); color: var(--white); font-weight: 700; }
 }
 
 @media (max-width: 720px) {
+  /* Sertifikat landscape + cetak khusus sertifikat */
+#certPrintPortal {
+  display: none;
+}
+
+.cert-frame.cert-bogor {
+  width: 100%;
+  aspect-ratio: 1.414 / 1;
+  min-height: 0;
+  grid-template-columns: 1.35fr 0.85fr;
+}
+
+@media (max-width: 720px) {
   .cert-frame.cert-bogor {
-    grid-template-columns: 1.25fr 0.85fr; /* Tetap 2 kolom landscape di HP */
+    grid-template-columns: 1.25fr 0.85fr;
     aspect-ratio: 1.35 / 1;
-    min-height: 240px;
+    min-height: 230px;
   }
   .cert-left {
-    padding: 24px 14px 16px 18px;
+    padding: 20px 14px 14px 16px;
   }
   .cert-right {
-    padding: 14px 10px 24px;
+    padding: 12px 10px 20px;
     clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
   }
+  .cert-logo-box {
+    width: 56px;
+    height: 62px;
+    padding: 6px;
+    margin-bottom: 8px;
+  }
+  .cert-cabang {
+    font-size: 8px;
+  }
+  .cert-cabang-line {
+    margin: 6px 0 12px;
+  }
   .cert-name {
-    font-size: 20px;
+    font-size: 18px;
+  }
+  .cert-region,
+  .cert-body {
+    font-size: 10.5px;
+  }
+  .cert-sign-wrap {
+    width: 140px;
+  }
+  .cert-sig {
+    height: 32px;
+    max-width: 110px;
+    margin: 0 0 2px 6px;
+  }
+  .cert-sign-name {
+    font-size: 11px;
+  }
+  .cert-sign-role {
+    font-size: 9px;
   }
   .cert-title {
-    font-size: 20px;
+    font-size: 18px;
   }
   .cert-subtitle {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
 @media print {
   @page {
     size: A4 landscape;
-    margin: 10mm;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
   }
 
   body.printing-certificate > :not(#certPrintPortal) {
@@ -315,18 +367,23 @@ th { background: var(--navy); color: var(--white); font-weight: 700; }
   }
 
   #certPrintPortal {
-    display: block !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: calc(100vh - 16mm);
     margin: 0;
     padding: 0;
   }
 
   #certPrintPortal .cert-frame.cert-bogor {
     width: 100%;
-    max-width: none;
+    max-width: 281mm;
     aspect-ratio: 1.414 / 1;
+    min-height: 0;
     grid-template-columns: 1.35fr 0.85fr !important;
-    box-shadow: none;
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1;
     page-break-inside: avoid;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;
@@ -335,6 +392,8 @@ th { background: var(--navy); color: var(--white); font-weight: 700; }
 
   #certPrintPortal .cert-right {
     clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
