@@ -945,20 +945,124 @@ function renderCalculator() {
   });
 }
 
+let currentQuizIndex = 0;
+const quizAnswers = {};
+let certificatePreviewOpen = false;
+
 function renderQuiz() {
   const wrap = document.getElementById("quizContainer");
-  wrap.innerHTML = "";
-  QUIZ.forEach((item, qi) => {
-    const div = document.createElement("div");
-    div.className = "quiz-q";
-    div.innerHTML = `<p>${item.q}</p>` + item.opts.map((opt, oi) => `
-      <label class="quiz-opt">
-        <input type="radio" name="q_${qi}" value="${oi}" />
-        <span>${opt}</span>
-      </label>
-    `).join("");
-    wrap.appendChild(div);
+  if (!wrap) return;
+  const total = QUIZ.length;
+  const qi = Math.min(Math.max(currentQuizIndex, 0), total - 1);
+  const item = QUIZ[qi];
+  const picked = quizAnswers[qi];
+  const answeredCount = Object.keys(quizAnswers).length;
+
+  const counterEl = document.getElementById("quizCounterBadge");
+  if (counterEl) counterEl.textContent = `Soal ${qi + 1} / ${total} (${answeredCount} terjawab)`;
+  const barEl = document.getElementById("quizProgressFill");
+  if (barEl) barEl.style.width = `${Math.round(((qi + 1) / total) * 100)}%`;
+
+  wrap.innerHTML = `
+    <div class="quiz-stage">
+      <div>
+        <div class="quiz-q" style="margin-bottom:0;">
+          <p>${item.q}</p>
+          <div class="quiz-options-grid">
+            ${item.opts.map((opt, oi) => `
+              <label class="quiz-opt-card ${picked === oi ? "selected" : ""}">
+                <input type="radio" name="q_current" value="${oi}" ${picked === oi ? "checked" : ""} />
+                <span>${String.fromCharCode(65 + oi)}. ${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav-row">
+        <button class="btn btn-outline" id="btnPrevQuiz" type="button" ${qi === 0 ? "disabled" : ""}>← Sebelumnya</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${qi < total - 1
+            ? `<button class="btn btn-primary" id="btnNextQuiz" type="button">Berikutnya →</button>`
+            : `<button class="btn btn-red" id="btnSubmitQuiz" type="button">Kirim Jawaban Kuis</button>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+
+  wrap.querySelectorAll('input[name="q_current"]').forEach((rad) => {
+    rad.addEventListener("change", () => {
+      quizAnswers[qi] = Number(rad.value);
+      renderQuiz();
+    });
   });
+
+  document.getElementById("btnPrevQuiz")?.addEventListener("click", () => {
+    currentQuizIndex = Math.max(0, currentQuizIndex - 1);
+    renderQuiz();
+  });
+  document.getElementById("btnNextQuiz")?.addEventListener("click", () => {
+    currentQuizIndex = Math.min(total - 1, currentQuizIndex + 1);
+    renderQuiz();
+  });
+  document.getElementById("btnSubmitQuiz")?.addEventListener("click", submitQuizAnswers);
+}
+
+function submitQuizAnswers() {
+  let correct = 0;
+  const reviewItems = QUIZ.map((item, qi) => {
+    const picked = quizAnswers[qi] !== undefined ? Number(quizAnswers[qi]) : null;
+    const isCorrect = picked === item.ans;
+    if (isCorrect) correct++;
+    return {
+      q: item.q,
+      pickedText: picked !== null ? item.opts[picked] : "Belum dijawab",
+      correctText: item.opts[item.ans],
+      isCorrect
+    };
+  });
+
+  const score = Math.round((correct / QUIZ.length) * 100);
+  state.quizScore = score;
+  saveState();
+
+  const fbEl = document.getElementById("quizFeedback");
+  if (fbEl) {
+    fbEl.textContent =
+      score >= 80
+        ? `Selamat! Nilai Anda ${score}% (${correct}/${QUIZ.length}) — Sertifikat aktif.`
+        : `Nilai Anda ${score}% (${correct}/${QUIZ.length}) — Minimal 80% untuk lulus.`;
+  }
+
+  let previewEl = document.getElementById("quizReviewPreview");
+  if (!previewEl && fbEl) {
+    previewEl = document.createElement("div");
+    previewEl.id = "quizReviewPreview";
+    previewEl.style.marginTop = "14px";
+    previewEl.style.borderTop = "1px solid var(--border)";
+    previewEl.style.paddingTop = "12px";
+    fbEl.insertAdjacentElement("afterend", previewEl);
+  }
+
+  if (previewEl) {
+    previewEl.innerHTML =
+      `<h4 style="margin:0 0 8px; font-size:14px; color:var(--navy);">Pratinjau Hasil &amp; Pembahasan Soal</h4>` +
+      reviewItems
+        .map(
+          (r) => `
+      <div style="border:1px solid ${r.isCorrect ? "#86EFAC" : "#FECACA"}; background:${r.isCorrect ? "#F0FDF4" : "#FEF2F2"}; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px;">
+        <div style="font-weight:700; color:var(--navy); margin-bottom:4px;">${r.q}</div>
+        <div>Jawaban Anda: <strong>${r.pickedText}</strong> ${r.isCorrect ? '<span class="pill pill-ok">Benar ✓</span>' : '<span class="pill pill-red">Kurang Tepat ✕</span>'}</div>
+        ${!r.isCorrect ? `<div style="margin-top:3px; color:var(--ok);">Kunci Jawaban: <strong>${r.correctText}</strong></div>` : ""}
+      </div>
+    `
+        )
+        .join("");
+  }
+
+  renderHero();
+  renderCertificate();
+  renderExports();
 }
 
 function renderCertificate() {
@@ -982,21 +1086,76 @@ function renderCertificate() {
     certRegionEl.textContent = `Asal Daerah: ${regionText}`;
   }
 
-  const passed = state.quizScore !== null && state.quizScore >= 80;
+  const attempted = state.quizScore !== null;
+  const passed = attempted && state.quizScore >= 80;
+
   const statusEl = document.getElementById("certStatus");
+  const badgeEl = document.getElementById("certBadge");
+  const btnView = document.getElementById("btnViewCertificate");
+  const btnDownload = document.getElementById("btnDownloadCertificate");
+  const inlinePreview = document.getElementById("certificateInlinePreview");
+
   if (statusEl) {
     if (passed) {
       statusEl.style.color = "var(--ok)";
-      statusEl.textContent = `LULUS — Nilai Kuis: ${state.quizScore}% (Pemahaman Umum ORADO 2026)`;
+      statusEl.textContent = `LULUS — Nilai Kuis: ${state.quizScore}% (Sertifikat siap dilihat & diunduh)`;
+    } else if (attempted) {
+      statusEl.style.color = "var(--red)";
+      statusEl.textContent = `Sudah mengerjakan kuis (${state.quizScore}%) — Minimal 80% untuk membuka sertifikat`;
     } else {
       statusEl.style.color = "var(--red)";
-      statusEl.textContent =
-        state.quizScore === null
-          ? "Status: Menunggu Kelulusan Kuis (≥80%)"
-          : `Belum Lulus (${state.quizScore}%) — Silakan ulangi kuis`;
+      statusEl.textContent = "Status: Menunggu Kelulusan Kuis (≥80%)";
     }
   }
+
+  if (badgeEl) {
+    if (passed) {
+      badgeEl.className = "pill pill-ok";
+      badgeEl.textContent = `Lulus (${state.quizScore}%)`;
+    } else if (attempted) {
+      badgeEl.className = "pill pill-red";
+      badgeEl.textContent = `Belum Lulus (${state.quizScore}%)`;
+    } else {
+      badgeEl.className = "pill pill-gold";
+      badgeEl.textContent = "Menunggu Kuis";
+    }
+  }
+
+  if (btnView) btnView.disabled = !passed;
+  if (btnDownload) btnDownload.disabled = !passed;
+  if (inlinePreview) inlinePreview.style.display = passed && certificatePreviewOpen ? "block" : "none";
 }
+
+function openCertificateModal() {
+  if (state.quizScore === null || state.quizScore < 80) return;
+  certificatePreviewOpen = true;
+  renderCertificate();
+  const backdrop = document.getElementById("certModalBackdrop");
+  const modalBody = document.getElementById("certModalBody");
+  const source = document.getElementById("certFrameSource");
+  if (backdrop && modalBody && source) {
+    modalBody.innerHTML = "";
+    modalBody.appendChild(source.cloneNode(true));
+    backdrop.hidden = false;
+  }
+}
+
+function closeCertificateModal() {
+  const backdrop = document.getElementById("certModalBackdrop");
+  if (backdrop) backdrop.hidden = true;
+}
+
+document.getElementById("btnViewCertificate")?.addEventListener("click", openCertificateModal);
+document.getElementById("btnDownloadCertificate")?.addEventListener("click", () => {
+  if (state.quizScore === null || state.quizScore < 80) return;
+  openCertificateModal();
+  setTimeout(() => window.print(), 120);
+});
+document.getElementById("btnModalDownloadCert")?.addEventListener("click", () => window.print());
+document.getElementById("btnCloseCertModal")?.addEventListener("click", closeCertificateModal);
+document.getElementById("certModalBackdrop")?.addEventListener("click", (e) => {
+  if (e.target.id === "certModalBackdrop") closeCertificateModal();
+});
 
 function renderExports() {
   const payload = {
@@ -1174,45 +1333,7 @@ document.getElementById("btnGoCalc").addEventListener("click", () => {
   document.querySelector('.nav button[data-tab="kalkulator"]').click();
 });
 
-document.getElementById("btnSubmitQuiz").addEventListener("click", () => {
-  let correct = 0;
-  const reviewItems = QUIZ.map((item, qi) => {
-    const checked = document.querySelector(`input[name="q_${qi}"]:checked`);
-    const picked = checked ? Number(checked.value) : null;
-    const isCorrect = picked === item.ans;
-    if (isCorrect) correct++;
-    return { q: item.q, pickedText: picked !== null ? item.opts[picked] : "Belum dijawab", correctText: item.opts[item.ans], isCorrect };
-  });
 
-  const score = Math.round((correct / QUIZ.length) * 100);
-  state.quizScore = score;
-  saveState();
-
-  const fbEl = document.getElementById("quizFeedback");
-  fbEl.textContent = score >= 80 ? `Selamat! Nilai Anda ${score}% (${correct}/${QUIZ.length}) — Sertifikat aktif.` : `Nilai Anda ${score}% (${correct}/${QUIZ.length}) — Minimal 80% untuk lulus.`;
-
-  let previewEl = document.getElementById("quizReviewPreview");
-  if (!previewEl) {
-    previewEl = document.createElement("div");
-    previewEl.id = "quizReviewPreview";
-    previewEl.style.marginTop = "14px";
-    previewEl.style.borderTop = "1px solid var(--border)";
-    previewEl.style.paddingTop = "12px";
-    fbEl.insertAdjacentElement("afterend", previewEl);
-  }
-
-  previewEl.innerHTML = `<h4 style="margin:0 0 8px; font-size:14px; color:var(--navy);">Pratinjau Hasil &amp; Pembahasan Soal</h4>` + reviewItems.map((r) => `
-    <div style="border:1px solid ${r.isCorrect ? "#86EFAC" : "#FECACA"}; background:${r.isCorrect ? "#F0FDF4" : "#FEF2F2"}; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px;">
-      <div style="font-weight:700; color:var(--navy); margin-bottom:4px;">${r.q}</div>
-      <div>Jawaban Anda: <strong>${r.pickedText}</strong> ${r.isCorrect ? '<span class="pill pill-ok">Benar ✓</span>' : '<span class="pill pill-red">Kurang Tepat ✕</span>'}</div>
-      ${!r.isCorrect ? `<div style="margin-top:3px; color:var(--ok);">Kunci Jawaban: <strong>${r.correctText}</strong></div>` : ""}
-    </div>
-  `).join("");
-
-  renderHero();
-  renderCertificate();
-  renderExports();
-});
 
 function syncIdentityInputs(nameVal, regionVal) {
   if (nameVal !== undefined) state.playerName = nameVal;

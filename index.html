@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ORADO 2026 LMS — Pemahaman Aturan Permainan ORADO</title>
+  <link rel="icon" href="./assets/logo-orado.png" />
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
@@ -331,16 +332,32 @@
     </section>
 
     <section id="tab-kuis" class="tabs-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Kuis Pemahaman Pemain (10 Soal)</h3>
-          <div id="quizContainer"></div>
-          <button class="btn btn-primary" id="btnSubmitQuiz" type="button">Kirim Jawaban Kuis</button>
-          <p id="quizFeedback" style="margin-top:10px; font-weight:700;"></p>
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;">Kuis Pemahaman Pemain (1 Soal per Layar)</h3>
+          <span class="pill pill-navy" id="quizCounterBadge">Soal 1 / 10</span>
         </div>
-         <div class="card">
-          <h3>Pratinjau Sertifikat Pemahaman</h3>
-          <div class="cert-frame cert-bogor">
+        <div class="quiz-progress-bar" aria-hidden="true">
+          <div class="quiz-progress-fill" id="quizProgressFill" style="width:10%;"></div>
+        </div>
+        <div id="quizContainer"></div>
+        <p id="quizFeedback" style="margin-top:10px; font-weight:700;"></p>
+      </div>
+
+      <div class="card" id="certificateCardWrap">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <h3 style="margin:0;">Sertifikat Pemahaman</h3>
+          <span class="pill pill-gold" id="certBadge">Menunggu Kuis</span>
+        </div>
+        <p id="certStatus" class="cert-status" style="margin:8px 0 0;">Status: Menunggu Kelulusan Kuis (≥80%)</p>
+
+        <div class="cert-actions-bar no-print" id="certificateActions">
+          <button class="btn btn-primary" id="btnViewCertificate" type="button" disabled>Lihat Sertifikat</button>
+          <button class="btn btn-gold" id="btnDownloadCertificate" type="button" disabled>Unduh Sertifikat (PDF/Cetak)</button>
+        </div>
+
+        <div id="certificateInlinePreview" style="display:none; margin-top:16px;">
+          <div class="cert-frame cert-bogor" id="certFrameSource">
             <span class="cert-corner-tl" aria-hidden="true"></span>
             <span class="cert-corner-br" aria-hidden="true"></span>
             <span class="cert-dots-tl" aria-hidden="true"></span>
@@ -360,7 +377,6 @@
                 <div class="cert-sign-name">Fery Dermawan, S.H.</div>
                 <div class="cert-sign-role">Ketua ORADO Cabang Kota Bogor</div>
               </div>
-              <p id="certStatus" class="cert-status">Status: Menunggu Kelulusan Kuis (≥80%)</p>
             </div>
             <aside class="cert-right">
               <div class="cert-logo-box">
@@ -375,13 +391,19 @@
               </div>
             </aside>
           </div>
-                </div>
-              </div>
+        </div>
+      </div>
+
+      <div class="cert-modal-backdrop no-print" id="certModalBackdrop" hidden>
+        <div class="cert-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+          <div class="cert-modal-header">
+            <h3 id="certModalTitle">Sertifikat Pemahaman ORADO 2026</h3>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-gold" id="btnModalDownloadCert" type="button">Unduh / Cetak</button>
+              <button class="btn btn-outline" id="btnCloseCertModal" type="button">Tutup</button>
             </div>
           </div>
-          <div style="margin-top:12px; display:flex; gap:10px;">
-            <button class="btn btn-gold no-print" onclick="window.print()" type="button">Cetak / Simpan PDF</button>
-          </div>
+          <div id="certModalBody"></div>
         </div>
       </div>
     </section>
